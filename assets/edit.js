@@ -6,7 +6,7 @@
    When on, a small bar appears bottom-left:
      Edit text  — click any heading, paragraph, button, menu link or offer and type.
                   Enter finishes, Esc cancels. The same wording elsewhere updates too.
-     Highlight  — click any photo, icon or bit of text to ring it, with an optional note.
+     Highlight  — click any photo, icon, text or box to ring it, then type an optional note.
                   Click it again to remove the ring.
      + Note     — jot a note for anything that isn't text (in edit mode, click a photo to note it).
      Changes    — list of everything changed, with Undo, Copy and Reset.
@@ -151,21 +151,24 @@
     return "body>" + parts.join(">");
   }
 
+  var BOXES = "div,section,article,figure,header,footer,nav,ul,ol";
+
   function describe(n) {
     var tag = n.tagName.toLowerCase();
     if (tag === "img") return "photo " + (n.getAttribute("src") || "").split("?")[0].split("/").pop();
     var near = n.closest("a,button,li,article,section");
     var words = shown(n) || (near ? shown(near) : "");
     if (words.length > 60) words = words.slice(0, 60) + "…";
-    return (tag === "svg" ? "icon by " : "text ") + '"' + words + '"';
+    return (tag === "svg" ? "icon by " : n.matches(BOXES) ? "box starting " : "text ") + '"' + words + '"';
   }
 
-  /* The thing under the pointer. The big top photo sits behind the heading block, so look through it. */
+  /* The thing under the pointer: a photo, icon or line of text, otherwise the box clicked in.
+     The big top photo sits behind the heading block, so look through to it. */
   function pick(e) {
     var hit = e.target.closest("img,svg," + SEL + ",li,small");
     if (hit) return hit;
     var under = document.elementsFromPoint(e.clientX, e.clientY).filter(function (n) { return n.tagName === "IMG"; });
-    return under[0] || null;
+    return under[0] || e.target.closest(BOXES);
   }
 
   function showMarks() {
@@ -177,23 +180,67 @@
     });
   }
 
+  var card = null, hovered = null;
+
+  function indexOfMark(path) {
+    for (var i = 0; i < data.marks.length; i++) if (data.marks[i].page === PAGE && data.marks[i].path === path) return i;
+    return -1;
+  }
+
+  function closeCard() { if (card) { card.remove(); card = null; } }
+
+  /* A small panel (no browser pop-ups, which can be silently blocked) for the ringed item. */
+  function openCard(n) {
+    closeCard();
+    var mark = data.marks[indexOfMark(pathOf(n))];
+    if (!mark) return;
+    card = el("div", "orp-panel");
+    card.appendChild(el("h4", null, "Highlighted " + mark.about));
+    var input = el("input"); input.type = "text"; input.value = mark.note; input.placeholder = "Add a note (optional)";
+    input.addEventListener("input", function () { mark.note = norm(input.value); store(KEY, JSON.stringify(data)); });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { closeCard(); refresh(); } });
+    card.appendChild(input);
+    var actions = el("div", "orp-actions");
+    function button(label, fn) { var x = el("button", null, label); x.type = "button"; x.addEventListener("click", fn); actions.appendChild(x); }
+    var up = n.parentElement && n.parentElement.closest(BOXES);
+    if (up) button("Bigger box", function () {
+      var i = indexOfMark(pathOf(n)), note = data.marks[i].note;
+      data.marks.splice(i, 1);
+      var j = indexOfMark(pathOf(up));
+      if (j < 0) data.marks.push({ page: PAGE, path: pathOf(up), about: describe(up), note: note });
+      save(); openCard(up);
+    });
+    button("Remove", function () { data.marks.splice(indexOfMark(pathOf(n)), 1); closeCard(); save(); });
+    button("OK", function () { closeCard(); refresh(); });
+    card.appendChild(actions);
+    panel.hidden = true;
+    bar.insertBefore(card, row);
+  }
+
   function toggleMark(n) {
     var path = pathOf(n);
-    var at = -1;
-    data.marks.forEach(function (m, i) { if (m.page === PAGE && m.path === path) at = i; });
-    if (at >= 0) data.marks.splice(at, 1);
-    else {
-      var about = describe(n);
-      var note = window.prompt("Highlighting " + about + ".\nAdd a note, or leave blank:", "");
-      if (note === null) return;
-      data.marks.push({ page: PAGE, path: path, about: about, note: norm(note) });
-    }
+    var at = indexOfMark(path);
+    if (at >= 0) { data.marks.splice(at, 1); closeCard(); save(); return; }
+    data.marks.push({ page: PAGE, path: path, about: describe(n), note: "" });
     save();
+    openCard(n);
   }
+
+  function hover(n) {
+    if (hovered) hovered.classList.remove("orp-hover");
+    hovered = n;
+    if (n) n.classList.add("orp-hover");
+  }
+
+  window.addEventListener("mousemove", function (e) {
+    if (!marking) return;
+    hover(!e.target.closest || e.target.closest(".orp-bar") ? null : pick(e));
+  }, true);
 
   function setMarking(on) {
     if (on && editing) setEditing(false);
     marking = on;
+    if (!on) { hover(null); closeCard(); }
     document.documentElement.classList.toggle("orp-marking", on);
     refresh();
   }
@@ -287,7 +334,9 @@
     ".orp-editing [contenteditable]:empty::before{content:'(removed — click to type)';opacity:.6;font-style:italic}" +
     ".orp-editing img{cursor:copy}" +
     ".orp-mark{outline:4px solid #e6007e!important;outline-offset:2px;border-radius:4px}" +
-    "img.orp-mark{outline-offset:-4px}" +
+    "img.orp-mark,div.orp-mark,section.orp-mark,article.orp-mark,figure.orp-mark,header.orp-mark,footer.orp-mark,nav.orp-mark{outline-offset:-4px}" +
+    ".orp-hover:not(.orp-mark){outline:3px dashed #e6007e!important;outline-offset:-3px}" +
+    ".orp-panel input{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:8px;margin:0 0 8px;border:1px solid #cbd0d8;border-radius:8px}" +
     ".orp-marking body *{cursor:crosshair!important}" +
     "@media print{.orp-bar{display:none}}";
   document.head.appendChild(style);
@@ -305,7 +354,7 @@
   bEdit.addEventListener("click", function () { setEditing(!editing); });
   bMark.addEventListener("click", function () { setMarking(!marking); });
   bNote.addEventListener("click", function () { addNote(""); });
-  bChanges.addEventListener("click", function () { panel.hidden = !panel.hidden; refresh(); });
+  bChanges.addEventListener("click", function () { closeCard(); panel.hidden = !panel.hidden; refresh(); });
 
   function refresh() {
     var keys = Object.keys(data.text), count = keys.length + data.notes.length + data.marks.length;
