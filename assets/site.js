@@ -132,6 +132,38 @@
     });
   }
 
+  /* Google map in "Visit us". Loaded only when asked for, so Google sets nothing before then. */
+  function setupMap() {
+    var col = document.querySelector(".visit-col");
+    if (!col) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "map-load";
+    btn.textContent = "Show map";
+    btn.addEventListener("click", function () {
+      var f = document.createElement("iframe");
+      f.className = "map-frame";
+      f.title = "Map showing 112-116 Old Road, Clacton-on-Sea";
+      f.src = "https://www.google.com/maps?q=112-116+Old+Road%2C+Clacton-on-Sea%2C+Essex+CO15+3AH&output=embed";
+      f.referrerPolicy = "no-referrer-when-downgrade";
+      btn.replaceWith(f);
+    });
+    col.appendChild(btn);
+  }
+
+  /* The FAQ's WhatsApp link follows the same number as the WhatsApp button. */
+  function setupWhatsAppAsk() {
+    if (!/^44\d{9,10}$/.test(WHATSAPP_NUMBER)) return;
+    Array.prototype.forEach.call(document.querySelectorAll(".wa-ask"), function (a) {
+      a.href = "https://wa.me/" + WHATSAPP_NUMBER;
+      a.removeAttribute("aria-disabled");
+      a.removeAttribute("role");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".wa-soon"), function (n) { n.hidden = true; });
+  }
+
+  setupMap();
+  setupWhatsAppAsk();
   setupCallLinks();
   setupMenu();
   renderOffers();
