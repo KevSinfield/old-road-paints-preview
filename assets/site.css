@@ -411,3 +411,5 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
 .intro + .steps { padding-top: 44px; }
 .intro p { max-width: 760px; margin: 0; font-size: 21px; line-height: 1.65; }
 .about-text + .about-text { margin-top: 14px; }
+
+.intro + .extra { padding-top: 44px; }
