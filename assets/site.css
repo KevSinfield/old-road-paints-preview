@@ -455,3 +455,6 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
 .step-cards .step::before { content: counter(step); position: absolute; top: 14px; left: 14px; width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .tidy .brand-note { margin-left: auto; margin-right: auto; text-align: center; }
 @media (max-width: 700px) { .step-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; } .tidy .intro p { font-size: 20px; } }
+
+.tidy .brand-also { text-align: center; }
+.tidy .brand-pills { justify-content: center; }
