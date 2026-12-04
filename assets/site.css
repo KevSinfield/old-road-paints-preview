@@ -376,3 +376,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .brand-names li { background: var(--pale); border-radius: 6px; padding: 12px 14px; font-weight: 600; }
 
 .hours { margin: 0 0 16px; }
+
+#signup + .contact { margin-top: 0; }
+main > #signup:has(+ .contact) { margin-bottom: 0; }
