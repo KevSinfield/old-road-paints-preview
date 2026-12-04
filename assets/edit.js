@@ -6,6 +6,8 @@
    When on, a small bar appears bottom-left:
      Edit text  — click any heading, paragraph, button, menu link or offer and type.
                   Enter finishes, Esc cancels. The same wording elsewhere updates too.
+     Highlight  — click any photo, icon or bit of text to ring it, with an optional note.
+                  Click it again to remove the ring.
      + Note     — jot a note for anything that isn't text (in edit mode, click a photo to note it).
      Changes    — list of everything changed, with Undo, Copy and Reset.
 
@@ -37,6 +39,7 @@
   try { data = JSON.parse(store(KEY) || "{}") || {}; } catch (e) { data = {}; }
   data.text = data.text || {};
   data.notes = data.notes || [];
+  data.marks = data.marks || [];
 
   /* Buttons and "more" links carry an icon or arrow: edit only the words, so it can't be deleted. */
   function textOnly(el) {
@@ -84,6 +87,7 @@
   function save() {
     store(KEY, JSON.stringify(data));
     apply();
+    showMarks();
     refresh();
   }
 
@@ -116,6 +120,7 @@
   });
 
   function setEditing(on) {
+    if (on && marking) setMarking(false);
     editing = on;
     document.documentElement.classList.toggle("orp-editing", on);
     items.forEach(function (it) {
@@ -131,6 +136,74 @@
     data.notes.push({ page: PAGE, about: about || "", note: norm(note) });
     save();
   }
+
+  /* ---------- Highlight ---------- */
+  var marking = false;
+
+  function pathOf(n) {
+    var parts = [];
+    while (n && n !== document.body) {
+      var i = 1, s = n;
+      while ((s = s.previousElementSibling)) if (s.tagName === n.tagName) i++;
+      parts.unshift(n.tagName.toLowerCase() + ":nth-of-type(" + i + ")");
+      n = n.parentElement;
+    }
+    return "body>" + parts.join(">");
+  }
+
+  function describe(n) {
+    var tag = n.tagName.toLowerCase();
+    if (tag === "img") return "photo " + (n.getAttribute("src") || "").split("?")[0].split("/").pop();
+    var near = n.closest("a,button,li,article,section");
+    var words = shown(n) || (near ? shown(near) : "");
+    if (words.length > 60) words = words.slice(0, 60) + "…";
+    return (tag === "svg" ? "icon by " : "text ") + '"' + words + '"';
+  }
+
+  /* The thing under the pointer. The big top photo sits behind the heading block, so look through it. */
+  function pick(e) {
+    var hit = e.target.closest("img,svg," + SEL + ",li,small");
+    if (hit) return hit;
+    var under = document.elementsFromPoint(e.clientX, e.clientY).filter(function (n) { return n.tagName === "IMG"; });
+    return under[0] || null;
+  }
+
+  function showMarks() {
+    Array.prototype.forEach.call(document.querySelectorAll(".orp-mark"), function (n) { n.classList.remove("orp-mark"); });
+    data.marks.forEach(function (m) {
+      if (m.page !== PAGE) return;
+      var n = document.querySelector(m.path);
+      if (n) n.classList.add("orp-mark");
+    });
+  }
+
+  function toggleMark(n) {
+    var path = pathOf(n);
+    var at = -1;
+    data.marks.forEach(function (m, i) { if (m.page === PAGE && m.path === path) at = i; });
+    if (at >= 0) data.marks.splice(at, 1);
+    else {
+      var about = describe(n);
+      var note = window.prompt("Highlighting " + about + ".\nAdd a note, or leave blank:", "");
+      if (note === null) return;
+      data.marks.push({ page: PAGE, path: path, about: about, note: norm(note) });
+    }
+    save();
+  }
+
+  function setMarking(on) {
+    if (on && editing) setEditing(false);
+    marking = on;
+    document.documentElement.classList.toggle("orp-marking", on);
+    refresh();
+  }
+
+  window.addEventListener("click", function (e) {
+    if (!marking || !e.target.closest || e.target.closest(".orp-bar")) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var n = pick(e);
+    if (n) toggleMark(n);
+  }, true);
 
   /* While editing: links don't navigate (so their wording can be clicked), photos take a note. */
   window.addEventListener("click", function (e) {
@@ -156,6 +229,10 @@
       out.push((i + 1) + ". [" + e.page + "] <" + e.tag + ">");
       out.push("   was: " + e.was);
       out.push("   now: " + (e.now || "(removed)"));
+    });
+    out.push("", "HIGHLIGHTS (" + data.marks.length + ")");
+    data.marks.forEach(function (m, i) {
+      out.push((i + 1) + ". [" + m.page + "] " + m.about + (m.note ? " — " + m.note : ""));
     });
     out.push("", "NOTES (" + data.notes.length + ")");
     data.notes.forEach(function (n, i) {
@@ -209,6 +286,9 @@
     ".orp-editing [contenteditable].orp-changed{outline-color:#16a34a}" +
     ".orp-editing [contenteditable]:empty::before{content:'(removed — click to type)';opacity:.6;font-style:italic}" +
     ".orp-editing img{cursor:copy}" +
+    ".orp-mark{outline:4px solid #e6007e!important;outline-offset:2px;border-radius:4px}" +
+    "img.orp-mark{outline-offset:-4px}" +
+    ".orp-marking body *{cursor:crosshair!important}" +
     "@media print{.orp-bar{display:none}}";
   document.head.appendChild(style);
 
@@ -216,18 +296,21 @@
   var panel = el("div", "orp-panel");
   panel.hidden = true;
   var row = el("div", "orp-row");
-  var bEdit = el("button"), bNote = el("button", null, "+ Note"), bChanges = el("button");
-  bEdit.type = bNote.type = bChanges.type = "button";
-  row.appendChild(bEdit); row.appendChild(bNote); row.appendChild(bChanges);
+  var bMark = el("button"), bEdit = el("button"), bNote = el("button", null, "+ Note"), bChanges = el("button");
+  bMark.type = bEdit.type = bNote.type = bChanges.type = "button";
+  row.appendChild(bEdit); row.appendChild(bMark); row.appendChild(bNote); row.appendChild(bChanges);
   bar.appendChild(panel); bar.appendChild(row);
   document.body.appendChild(bar);
 
   bEdit.addEventListener("click", function () { setEditing(!editing); });
+  bMark.addEventListener("click", function () { setMarking(!marking); });
   bNote.addEventListener("click", function () { addNote(""); });
   bChanges.addEventListener("click", function () { panel.hidden = !panel.hidden; refresh(); });
 
   function refresh() {
-    var keys = Object.keys(data.text), count = keys.length + data.notes.length;
+    var keys = Object.keys(data.text), count = keys.length + data.notes.length + data.marks.length;
+    bMark.textContent = marking ? "✓ Done" : "◎ Highlight";
+    bMark.classList.toggle("orp-on", marking);
     bEdit.textContent = editing ? "✓ Done" : "✎ Edit text";
     bEdit.classList.toggle("orp-on", editing);
     bChanges.textContent = "Changes (" + count + ")";
@@ -246,6 +329,14 @@
       undo.addEventListener("click", function () { delete data.text[k]; save(); });
       li.appendChild(d); li.appendChild(undo); list.appendChild(li);
     });
+    data.marks.forEach(function (m, i) {
+      var li = el("li"), d = el("div");
+      d.appendChild(el("small", null, m.page + " · highlight"));
+      d.appendChild(el("div", null, m.about + (m.note ? " — " + m.note : "")));
+      var del = el("button", null, "Delete"); del.type = "button";
+      del.addEventListener("click", function () { data.marks.splice(i, 1); save(); });
+      li.appendChild(d); li.appendChild(del); list.appendChild(li);
+    });
     data.notes.forEach(function (n, i) {
       var li = el("li"), d = el("div");
       d.appendChild(el("small", null, n.page + " · note" + (n.about ? " · " + n.about : "")));
@@ -262,7 +353,7 @@
     var bReset = el("button", null, "Reset all"); bReset.type = "button";
     bReset.addEventListener("click", function () {
       if (!window.confirm("Throw away every change and note, on all pages?")) return;
-      data.text = {}; data.notes = []; save();
+      data.text = {}; data.notes = []; data.marks = []; save();
     });
     var bClose = el("button", null, "Close"); bClose.type = "button";
     bClose.addEventListener("click", function () { panel.hidden = true; });
@@ -271,5 +362,6 @@
   }
 
   apply();
+  showMarks();
   refresh();
 })();
