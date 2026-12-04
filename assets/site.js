@@ -110,6 +110,29 @@
     }
   }
 
+  /* Computers: a tel: link makes a Mac or PC offer to place the call, so show the number instead.
+     Phones keep tap-to-call. */
+  function setupCallLinks() {
+    if (/Android|iPhone|iPod|Windows Phone|Mobile/i.test(navigator.userAgent)) return;
+    var tip, timer;
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+      if (!a) return;
+      e.preventDefault();
+      if (!tip) {
+        tip = document.createElement("div");
+        tip.setAttribute("role", "status");
+        tip.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1000;background:#172e49;color:#fff;padding:14px 22px;border-radius:10px;font-weight:600;font-size:18px;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap";
+        document.body.appendChild(tip);
+      }
+      tip.textContent = "Call us on 01255 428918";
+      tip.hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(function () { tip.hidden = true; }, 4000);
+    });
+  }
+
+  setupCallLinks();
   setupMenu();
   renderOffers();
   setupWhatsApp();
