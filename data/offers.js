@@ -16,7 +16,7 @@
   Fields:
     title     — product name, e.g. "White matt emulsion"
     detail    — size or small print shown under the title, e.g. "5 litre tin" (optional)
-    price     — the price exactly as it should appear, e.g. "£19.99"
+    price     — the price exactly as it should appear, e.g. "£19.99". Leave "" to show "Call for price"
     unit      — shown under the price, e.g. "per roll" (optional)
     image     — path to the photo, relative to the site root
     alt       — short description of the photo for screen readers
@@ -29,30 +29,30 @@ window.OLD_ROAD_OFFERS = {
   example: true,
   offers: [
     {
-      title: "White matt emulsion",
-      detail: "5 litre tin",
-      price: "£19.99",
+      title: "Dulux Trade Vinyl Matt",
+      detail: "Pure Brilliant White, 7.5L",
+      price: "",
       unit: "",
-      image: "assets/img/offer-emulsion.webp",
-      alt: "A 5 litre tub of white matt emulsion on a shop counter",
+      image: "assets/img/offer-vinyl.webp",
+      alt: "A tub of Dulux Trade Vinyl Matt in Pure Brilliant White",
       ends: ""
     },
     {
-      title: "Selected wallpaper",
-      detail: "",
-      price: "£8.99",
-      unit: "per roll",
-      image: "assets/img/offer-wallpaper.webp",
-      alt: "Rolls of leaf-pattern, linen-effect and floral wallpaper",
+      title: "Dulux Trade Weathershield",
+      detail: "Smooth masonry, white, 7.5L",
+      price: "",
+      unit: "",
+      image: "assets/img/offer-weather.webp",
+      alt: "A tub of Dulux Trade Weathershield smooth masonry paint in Pure Brilliant White",
       ends: ""
     },
     {
-      title: "Roller and tray set",
-      detail: "",
-      price: "£5.99",
+      title: "Armstead Contract Matt",
+      detail: "White, 10L",
+      price: "",
       unit: "",
-      image: "assets/img/offer-roller-tray.webp",
-      alt: "A paint roller resting in a black roller tray",
+      image: "assets/img/offer-armstead.webp",
+      alt: "A tub of Armstead Trade Contract Matt in White",
       ends: ""
     }
   ]

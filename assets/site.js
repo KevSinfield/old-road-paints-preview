@@ -30,7 +30,7 @@
     return '<h3>' + esc(o.title) + '</h3>' +
       (o.detail ? '<p class="offer-detail">' + esc(o.detail) + '</p>' : '') +
       (o.unit ? '<p class="offer-unit">' + esc(o.unit) + '</p>' : '') +
-      '<p class="offer-price">' + esc(o.price) + '</p>' +
+      (o.price ? '<p class="offer-price">' + esc(o.price) + '</p>' : '<p class="offer-price is-call">Call for price</p>') +
       (o.ends ? '<p class="offer-ends">' + esc(endsText(o.ends)) + '</p>' : '');
   }
 

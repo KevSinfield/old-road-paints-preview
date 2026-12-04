@@ -511,3 +511,7 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
 /* About us stand-in photo until the shop sends one */
 .about-photo { margin: 0; }
 .about-photo figcaption { margin-top: 6px; font-size: 14px; text-align: right; opacity: .7; }
+
+/* Product tins on white; "Call for price" when no price is set */
+.offer img, .offer-card img { object-fit: contain; background: #fff; }
+.offer-price.is-call, .offer-card .offer-price.is-call { font-size: 24px; letter-spacing: 0; }
