@@ -413,3 +413,29 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
 .about-text + .about-text { margin-top: 14px; }
 
 .intro + .extra { padding-top: 44px; }
+
+/* Home page tidy-up */
+.home #signup .wrap, .home #faq .wrap { text-align: center; }
+.home #signup .section-head, .home #faq .section-head { justify-content: center; text-align: center; }
+.home #signup .head-rule, .home #faq .head-rule { display: none; }
+.home #signup .signup { margin-left: auto; margin-right: auto; }
+.home #signup .signup label { display: block; text-align: center; }
+.home #signup .signup input { text-align: left; }
+.home .faq-list { max-width: 760px; margin-left: auto; margin-right: auto; text-align: left; }
+.home .faq-more { margin-left: auto; margin-right: auto; }
+.about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.about-grid .about-text { max-width: none; }
+.about-grid .shopfront { max-width: 100%; margin: 0 !important; }
+.home .review { background: #fff; border: 1px solid #e1e7ee; border-radius: 12px; padding: 22px; box-shadow: 0 2px 8px rgba(23,46,73,.07); }
+.home .review-grid { gap: 16px; }
+.home #reviews .wrap > .btn, .home #reviews .actions { margin-left: auto; margin-right: auto; }
+.home .visit-col { display: flex; flex-direction: column; justify-content: center; }
+.home .visit-col .map-load { margin: 0; width: 100%; height: 100%; min-height: 340px; background: #dfe8f5; border: 2px dashed var(--blue); border-radius: 12px; font-size: 20px; }
+.home .visit-col .map-frame { margin: 0; height: 100%; min-height: 340px; border-radius: 12px; }
+.home .contact-col .hours { font-size: 20px; }
+.home #whatsapp-btn[aria-disabled="true"] { display: none; }
+.home > section.extra { padding-bottom: 52px; }
+.home > #signup { margin-bottom: 52px; }
+@media (max-width: 800px) { .about-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+@media (max-width: 700px) { .home .visit-col .map-load, .home .visit-col .map-frame { min-height: 260px; } }
+.home #reviews .btn { display: flex; width: max-content; max-width: 100%; margin-left: auto; margin-right: auto; }
