@@ -353,3 +353,17 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .review .stars { color: #e7a500; font-size: 20px; letter-spacing: 2px; }
 .review blockquote { margin: 10px 0 14px; font-size: 17px; line-height: 1.55; color: var(--text); }
 .review figcaption { margin-top: auto; font-weight: 600; }
+
+/* Sign-up stands out as its own dark band; FAQs sit in shaded boxes */
+#signup { background: var(--ink-blue); color: #fff; padding: 52px 0 40px; margin-bottom: 72px; }
+#signup h2, #signup label, #signup p, #signup .signup small { color: #fff; }
+#signup .head-rule { background: rgba(255,255,255,.3); }
+#signup .signup { max-width: 680px; }
+#signup .signup-pitch { font-size: 21px; margin: 0 0 18px; }
+#signup input { background: #fff; border: 0; font-size: 18px; padding: 16px; }
+#signup .btn-primary { background: #ffc93c; border-color: #ffc93c; color: #172e49; font-size: 18px; padding: 16px 28px; }
+#signup button:disabled { opacity: 1; }
+.offers-page + #signup { margin-bottom: 0; }
+.faq-list details { background: var(--pale); border: 0; border-left: 5px solid var(--blue); border-radius: 6px; padding: 18px 20px; margin-bottom: 12px; }
+.faq-more { font-size: 19px; margin-top: 22px; }
+@media (max-width: 700px) { #signup { padding: 36px 0 28px; margin-bottom: 52px; } .extra#signup { padding-bottom: 28px; } #signup .btn-primary { width: 100%; justify-content: center; } }
