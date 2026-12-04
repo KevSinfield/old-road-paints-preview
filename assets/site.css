@@ -415,30 +415,30 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
 .intro + .extra { padding-top: 44px; }
 
 /* Home page tidy-up */
-.home #signup .wrap, .home #faq .wrap { text-align: center; }
-.home #signup .section-head, .home #faq .section-head { justify-content: center; text-align: center; }
-.home #signup .head-rule, .home #faq .head-rule { display: none; }
-.home #signup .signup { margin-left: auto; margin-right: auto; }
-.home #signup .signup label { display: block; text-align: center; }
-.home #signup .signup input { text-align: left; }
-.home .faq-list { max-width: 760px; margin-left: auto; margin-right: auto; text-align: left; }
-.home .faq-more { margin-left: auto; margin-right: auto; }
+.tidy #signup .wrap, .tidy #faq .wrap { text-align: center; }
+.tidy #signup .section-head, .tidy #faq .section-head { justify-content: center; text-align: center; }
+.tidy #signup .head-rule, .tidy #faq .head-rule { display: none; }
+.tidy #signup .signup { margin-left: auto; margin-right: auto; }
+.tidy #signup .signup label { display: block; text-align: center; }
+.tidy #signup .signup input { text-align: left; }
+.tidy .faq-list { max-width: 760px; margin-left: auto; margin-right: auto; text-align: left; }
+.tidy .faq-more { margin-left: auto; margin-right: auto; }
 .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 .about-grid .about-text { max-width: none; }
 .about-grid .shopfront { max-width: 100%; margin: 0 !important; }
-.home .review { background: #fff; border: 1px solid #e1e7ee; border-radius: 12px; padding: 22px; box-shadow: 0 2px 8px rgba(23,46,73,.07); }
-.home .review-grid { gap: 16px; }
-.home #reviews .wrap > .btn, .home #reviews .actions { margin-left: auto; margin-right: auto; }
-.home .visit-col { display: flex; flex-direction: column; justify-content: center; }
-.home .visit-col .map-load { margin: 0; width: 100%; height: 100%; min-height: 340px; background: #dfe8f5; border: 2px dashed var(--blue); border-radius: 12px; font-size: 20px; }
-.home .visit-col .map-frame { margin: 0; height: 100%; min-height: 340px; border-radius: 12px; }
-.home .contact-col .hours { font-size: 20px; }
-.home #whatsapp-btn[aria-disabled="true"] { display: none; }
-.home > section.extra { padding-bottom: 52px; }
-.home > #signup { margin-bottom: 52px; }
+.tidy .review { background: #fff; border: 1px solid #e1e7ee; border-radius: 12px; padding: 22px; box-shadow: 0 2px 8px rgba(23,46,73,.07); }
+.tidy .review-grid { gap: 16px; }
+.tidy #reviews .wrap > .btn, .tidy #reviews .actions { margin-left: auto; margin-right: auto; }
+.tidy .visit-col { display: flex; flex-direction: column; justify-content: center; }
+.tidy .visit-col .map-load { margin: 0; width: 100%; height: 100%; min-height: 340px; background: #dfe8f5; border: 2px dashed var(--blue); border-radius: 12px; font-size: 20px; }
+.tidy .visit-col .map-frame { margin: 0; height: 100%; min-height: 340px; border-radius: 12px; }
+.tidy .contact-col .hours { font-size: 20px; }
+.tidy #whatsapp-btn[aria-disabled="true"] { display: none; }
+.tidy > section.extra { padding-bottom: 52px; }
+.tidy > #signup { margin-bottom: 52px; }
 @media (max-width: 800px) { .about-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
-@media (max-width: 700px) { .home .visit-col .map-load, .home .visit-col .map-frame { min-height: 260px; } }
-.home #reviews .btn { display: flex; width: max-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+@media (max-width: 700px) { .tidy .visit-col .map-load, .tidy .visit-col .map-frame { min-height: 260px; } }
+.tidy #reviews .btn { display: flex; width: max-content; max-width: 100%; margin-left: auto; margin-right: auto; }
 .offers-all { display: flex; justify-content: center; width: max-content; max-width: 100%; margin: 26px auto 0; }
 
 #signup .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -446,3 +446,12 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
 
 #signup h2 { margin-bottom: 0; text-wrap: balance; }
 #signup .signup { margin-top: 20px; }
+
+/* Paint page and the other inner pages */
+.tidy .intro .wrap { text-align: center; }
+.tidy .intro p { margin-left: auto; margin-right: auto; font-size: 23px; }
+.step-cards { counter-reset: step; gap: 16px; }
+.step-cards .step { counter-increment: step; position: relative; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 16px; padding: 28px 20px 24px; border: 1px solid #e1e7ee; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(23,46,73,.07); }
+.step-cards .step::before { content: counter(step); position: absolute; top: 14px; left: 14px; width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.tidy .brand-note { margin-left: auto; margin-right: auto; text-align: center; }
+@media (max-width: 700px) { .step-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; } .tidy .intro p { font-size: 20px; } }
