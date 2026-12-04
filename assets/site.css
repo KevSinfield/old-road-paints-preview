@@ -369,3 +369,5 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 @media (max-width: 700px) { #signup { padding: 36px 0 28px; margin-bottom: 52px; } .extra#signup { padding-bottom: 28px; } #signup .btn-primary { width: 100%; justify-content: center; } }
 
 .about-text { font-size: 21px; max-width: 680px; margin: 0; }
+
+.shopfront { margin-top: 16px !important; display: block; width: 100%; max-width: 460px; height: auto; border-radius: 8px; margin: 0 0 16px; }
