@@ -507,3 +507,7 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
   .site-header.is-slim .brand img { width: 150px; }
   .site-header.is-slim .btn-phone, .site-header.is-slim .menu-toggle { min-height: 44px; }
 }
+
+/* About us stand-in photo until the shop sends one */
+.about-photo { margin: 0; }
+.about-photo figcaption { margin-top: 6px; font-size: 14px; text-align: right; opacity: .7; }
