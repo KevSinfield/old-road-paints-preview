@@ -371,3 +371,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .about-text { font-size: 21px; max-width: 680px; margin: 0; }
 
 .shopfront { margin-top: 16px !important; display: block; width: 100%; max-width: 460px; height: auto; border-radius: 8px; margin: 0 0 16px; }
+
+.brand-names { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.brand-names li { background: var(--pale); border-radius: 6px; padding: 12px 14px; font-weight: 600; }
