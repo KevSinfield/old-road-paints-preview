@@ -458,3 +458,15 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
 
 .tidy .brand-also { text-align: center; }
 .tidy .brand-pills { justify-content: center; }
+
+/* Supplies cards */
+.supply-grid li { text-align: center; padding: 28px 22px; }
+.supply-icon { width: 96px; height: 96px; margin: 0 auto; border-radius: 4px; }
+.supply-icon svg { width: 54px; height: 54px; }
+@media (max-width: 600px) {
+  .supply-grid li { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 16px; align-content: center; align-items: center; text-align: left; padding: 16px; }
+  .supply-icon { grid-row: 1 / span 2; width: 64px; height: 64px; }
+  .supply-icon svg { width: 38px; height: 38px; }
+  .supply-grid h3 { margin: 0 0 4px; font-size: 19px; }
+  .supply-grid p { font-size: 16px; line-height: 1.5; }
+}
