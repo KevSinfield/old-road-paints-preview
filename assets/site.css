@@ -439,3 +439,4 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
 @media (max-width: 800px) { .about-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
 @media (max-width: 700px) { .home .visit-col .map-load, .home .visit-col .map-frame { min-height: 260px; } }
 .home #reviews .btn { display: flex; width: max-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+.offers-all { display: flex; justify-content: center; width: max-content; max-width: 100%; margin: 26px auto 0; }

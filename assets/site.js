@@ -132,23 +132,16 @@
     });
   }
 
-  /* Google map in "Visit us". Loaded only when asked for, so Google sets nothing before then. */
+  /* OpenStreetMap in "Visit us": shows straight away, no key, no cost. */
   function setupMap() {
     var col = document.querySelector(".visit-col");
     if (!col) return;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "map-load";
-    btn.textContent = "Show map";
-    btn.addEventListener("click", function () {
-      var f = document.createElement("iframe");
-      f.className = "map-frame";
-      f.title = "Map showing 112-116 Old Road, Clacton-on-Sea";
-      f.src = "https://www.google.com/maps?q=112-116+Old+Road%2C+Clacton-on-Sea%2C+Essex+CO15+3AH&output=embed";
-      f.referrerPolicy = "no-referrer-when-downgrade";
-      btn.replaceWith(f);
-    });
-    col.appendChild(btn);
+    var f = document.createElement("iframe");
+    f.className = "map-frame";
+    f.title = "Map showing 112-116 Old Road, Clacton-on-Sea";
+    f.loading = "lazy";
+    f.src = "https://www.openstreetmap.org/export/embed.html?bbox=1.1445%2C51.7919%2C1.1525%2C51.7953&layer=mapnik&marker=51.7936035%2C1.1484566";
+    col.appendChild(f);
   }
 
   /* The FAQ's WhatsApp link follows the same number as the WhatsApp button. */
