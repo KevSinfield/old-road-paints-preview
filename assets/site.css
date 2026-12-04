@@ -493,3 +493,17 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
 .offer-tags .tag-3 { transform: rotate(4deg); }
 #signup .signup-sub { margin: 0 0 18px; text-align: center; color: #d5e1ee; }
 @media (max-width: 700px) { #signup { padding-top: 0; } .offer-tags { gap: 12px; } .offer-tags span { width: 96px; font-size: 15px; } }
+
+/* Fixed header: stays at the top and slims down once scrolled */
+.site-header { position: sticky; top: 0; }
+.site-header.is-slim { box-shadow: 0 4px 14px rgba(23,46,73,.14); }
+.site-header.is-slim .header-inner { padding-top: 7px; padding-bottom: 7px; border-bottom-color: transparent; }
+.site-header.is-slim .brand img { width: 170px; }
+.site-header.is-slim .btn-phone { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+[id], #faq, #reviews, #signup, #visit { scroll-margin-top: 80px; }
+@media (max-width: 1160px) { .js .main-nav { max-height: calc(100vh - 80px); overflow-y: auto; } }
+@media (max-width: 720px) {
+  .site-header.is-slim .header-inner { padding-top: 5px; padding-bottom: 5px; }
+  .site-header.is-slim .brand img { width: 150px; }
+  .site-header.is-slim .btn-phone, .site-header.is-slim .menu-toggle { min-height: 44px; }
+}

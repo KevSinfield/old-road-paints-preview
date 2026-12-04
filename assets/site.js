@@ -93,6 +93,19 @@
     });
   }
 
+  /* Slim the fixed header once the page has scrolled. Two thresholds stop it flickering. */
+  function setupHeader() {
+    var header = document.querySelector(".site-header");
+    if (!header) return;
+    function update() {
+      var y = window.pageYOffset;
+      if (y > 90) header.classList.add("is-slim");
+      else if (y < 10) header.classList.remove("is-slim");
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  }
+
   function setupWhatsApp() {
     var btn = document.getElementById("whatsapp-btn");
     var note = document.getElementById("wa-note");
@@ -159,6 +172,7 @@
   setupWhatsAppAsk();
   setupCallLinks();
   setupMenu();
+  setupHeader();
   renderOffers();
   setupWhatsApp();
 })();
