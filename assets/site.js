@@ -163,7 +163,7 @@
   }
   function page() {
     var p = location.pathname;
-    return /paint\.html$/.test(p) ? "Paint page" : /offers\.html$/.test(p) ? "Offers page" : "Homepage";
+    return /paint\.html$/.test(p) ? "Paint page" : /offers\.html$/.test(p) ? "Offers page" : /wallpaper\.html$/.test(p) ? "Wallpaper page" : /supplies\.html$/.test(p) ? "Supplies page" : "Homepage";
   }
   function send(title, icon) {
     if (off) return;

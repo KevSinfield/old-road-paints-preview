@@ -30,7 +30,8 @@
   var SEL = "h1,h2,h3,p,address,figcaption,.btn,.main-nav a,.footer-nav a,.head-link,.cat-more";
   var KEY = "orp-edits";
   var PAGE = /paint\.html$/.test(location.pathname) ? "Paint page"
-    : /offers\.html$/.test(location.pathname) ? "Offers page" : "Homepage";
+    : /offers\.html$/.test(location.pathname) ? "Offers page" : /wallpaper\.html$/.test(location.pathname) ? "Wallpaper page"
+    : /supplies\.html$/.test(location.pathname) ? "Supplies page" : "Homepage";
 
   function norm(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
   function shown(el) { return norm(el.innerText) || norm(el.textContent); }
