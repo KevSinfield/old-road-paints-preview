@@ -1,0 +1,275 @@
+/* Old Road preview — on-page edit mode (preview only; remove before launch)
+
+   For going through the site on a call. It does nothing for normal visitors.
+   Open any page with ?edit once to switch it on for this browser (?edit=0 to switch it off).
+
+   When on, a small bar appears bottom-left:
+     Edit text  — click any heading, paragraph, button, menu link or offer and type.
+                  Enter finishes, Esc cancels. The same wording elsewhere updates too.
+     + Note     — jot a note for anything that isn't text (in edit mode, click a photo to note it).
+     Changes    — list of everything changed, with Undo, Copy and Reset.
+
+   Edits are kept in this browser only (localStorage), so they survive reloads and moving
+   between pages, but nobody else sees them and the real files are untouched. Use Copy to
+   get the list, then apply it to the HTML / data/offers.js. */
+(function () {
+  "use strict";
+
+  function store(k, v) {
+    try {
+      if (v === undefined) return localStorage.getItem(k);
+      if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+    } catch (e) { return null; }
+  }
+  var q = new URLSearchParams(location.search);
+  if (q.has("edit")) store("orp-edit", q.get("edit") === "0" ? null : "1");
+  if (store("orp-edit") !== "1") return;
+
+  var SEL = "h1,h2,h3,p,address,figcaption,.btn,.main-nav a,.footer-nav a,.head-link,.cat-more";
+  var KEY = "orp-edits";
+  var PAGE = /paint\.html$/.test(location.pathname) ? "Paint page"
+    : /offers\.html$/.test(location.pathname) ? "Offers page" : "Homepage";
+
+  function norm(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+  function shown(el) { return norm(el.innerText) || norm(el.textContent); }
+
+  var data;
+  try { data = JSON.parse(store(KEY) || "{}") || {}; } catch (e) { data = {}; }
+  data.text = data.text || {};
+  data.notes = data.notes || [];
+
+  /* Buttons and "more" links carry an icon or arrow: edit only the words, so it can't be deleted. */
+  function textOnly(el) {
+    var icon = el.querySelector(":scope > svg, :scope > [aria-hidden]");
+    if (!icon) return el;
+    var span = document.createElement("span");
+    var words = Array.prototype.filter.call(el.childNodes, function (n) {
+      if (n.nodeType === 3) return !!norm(n.textContent);
+      return n.nodeType === 1 && n !== icon;
+    });
+    if (!words.length) return el;
+    el.insertBefore(span, words[0]);
+    words.forEach(function (n) { span.appendChild(n); });
+    if (!span.children.length) span.textContent = norm(span.textContent);
+    if (icon.tagName.toLowerCase() !== "svg") span.insertAdjacentText("afterend", " ");
+    return span;
+  }
+
+  /* Everything editable, keyed by its tag and original wording so the same line
+     (menu links, the contact block, an offer on both pages) stays in step everywhere. */
+  var items = [];
+  Array.prototype.forEach.call(document.querySelectorAll(SEL), function (el) {
+    if (el.classList.contains("skip") || el.classList.contains("offer-empty")) return;
+    if (el.parentElement && el.parentElement.closest(SEL)) return;
+    if (el.classList.contains("btn-phone")) return;
+    var t = norm(el.textContent);
+    if (!t) return;
+    var tag = el.tagName.toLowerCase();
+    el = textOnly(el);
+    t = norm(el.textContent);
+    items.push({ el: el, tag: tag, key: tag + "|" + t, origHTML: el.innerHTML, origText: t, origShown: shown(el) });
+  });
+
+  var editing = false;
+
+  function apply() {
+    items.forEach(function (it) {
+      var e = data.text[it.key];
+      var html = e ? e.html : it.origHTML;
+      if (document.activeElement !== it.el && it.el.innerHTML !== html) it.el.innerHTML = html;
+      it.el.classList.toggle("orp-changed", !!e);
+    });
+  }
+
+  function save() {
+    store(KEY, JSON.stringify(data));
+    apply();
+    refresh();
+  }
+
+  function commit(it) {
+    var now = norm(it.el.textContent);
+    if (now === it.origText) {
+      delete data.text[it.key];
+    } else {
+      if (!now) it.el.innerHTML = "";
+      data.text[it.key] = { tag: it.tag, was: it.origShown, now: now ? shown(it.el) : "", html: it.el.innerHTML, page: PAGE };
+    }
+    save();
+  }
+
+  items.forEach(function (it) {
+    var before = "";
+    it.el.addEventListener("focus", function () { before = it.el.innerHTML; });
+    it.el.addEventListener("blur", function () { if (editing) commit(it); });
+    it.el.addEventListener("keydown", function (e) {
+      if (!editing) return;
+      if (e.key === "Enter") { e.preventDefault(); it.el.blur(); }
+      else if (e.key === "Escape") { e.preventDefault(); it.el.innerHTML = before; it.el.blur(); }
+    });
+    it.el.addEventListener("paste", function (e) {
+      if (!editing) return;
+      e.preventDefault();
+      var text = (e.clipboardData || window.clipboardData).getData("text");
+      document.execCommand("insertText", false, norm(text));
+    });
+  });
+
+  function setEditing(on) {
+    editing = on;
+    document.documentElement.classList.toggle("orp-editing", on);
+    items.forEach(function (it) {
+      if (on) { it.el.setAttribute("contenteditable", "true"); it.el.setAttribute("spellcheck", "true"); }
+      else { it.el.removeAttribute("contenteditable"); it.el.removeAttribute("spellcheck"); }
+    });
+    refresh();
+  }
+
+  function addNote(about) {
+    var note = window.prompt(about ? "Note for " + about + ":" : "Note for the " + PAGE.toLowerCase() + ":");
+    if (!norm(note)) return;
+    data.notes.push({ page: PAGE, about: about || "", note: norm(note) });
+    save();
+  }
+
+  /* While editing: links don't navigate (so their wording can be clicked), photos take a note. */
+  window.addEventListener("click", function (e) {
+    if (!editing) return;
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t || t.closest(".orp-bar")) return;
+    if (t.tagName === "IMG") {
+      e.preventDefault(); e.stopPropagation();
+      var src = (t.getAttribute("src") || "").split("?")[0].split("/").pop();
+      addNote("photo " + src);
+      return;
+    }
+    if (t.closest("a")) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+
+  /* ---------- Export ---------- */
+  function exportText() {
+    var out = ["OLD ROAD PREVIEW — EDITS FROM CALL (" + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + ")", ""];
+    var keys = Object.keys(data.text);
+    out.push("TEXT CHANGES (" + keys.length + ")");
+    keys.forEach(function (k, i) {
+      var e = data.text[k];
+      out.push((i + 1) + ". [" + e.page + "] <" + e.tag + ">");
+      out.push("   was: " + e.was);
+      out.push("   now: " + (e.now || "(removed)"));
+    });
+    out.push("", "NOTES (" + data.notes.length + ")");
+    data.notes.forEach(function (n, i) {
+      out.push((i + 1) + ". [" + n.page + "]" + (n.about ? " " + n.about + ":" : "") + " " + n.note);
+    });
+    return out.join("\n");
+  }
+
+  function copy(text, btn) {
+    function done() { var old = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = old; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { window.prompt("Copy this:", text); }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  /* ---------- Bar ---------- */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var style = el("style");
+  style.textContent =
+    ".orp-bar{position:fixed;left:12px;bottom:12px;z-index:2147483000;font:600 14px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#fff;max-width:calc(100vw - 24px)}" +
+    ".orp-row{display:flex;gap:6px;flex-wrap:wrap;background:#111c;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);background:rgba(17,24,39,.92);padding:6px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3)}" +
+    ".orp-bar button{font:inherit;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:8px;padding:9px 12px;cursor:pointer}" +
+    ".orp-bar button:hover{background:rgba(255,255,255,.26)}" +
+    ".orp-bar button.orp-on{background:#f5b400;color:#111}" +
+    ".orp-panel{background:#fff;color:#111;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:12px;margin-bottom:8px;width:min(440px,calc(100vw - 24px));max-height:60vh;overflow:auto;font-weight:400}" +
+    ".orp-panel h4{margin:0 0 8px;font:700 14px/1.2 inherit;font-family:inherit}" +
+    ".orp-panel ol{margin:0 0 10px;padding:0;list-style:none}" +
+    ".orp-panel li{border-top:1px solid #e5e7eb;padding:8px 0;display:flex;gap:8px;align-items:flex-start}" +
+    ".orp-panel li div{flex:1;min-width:0;overflow-wrap:anywhere}" +
+    ".orp-panel small{display:block;color:#6b7280;font-size:12px;margin-bottom:2px}" +
+    ".orp-panel s{color:#9ca3af}" +
+    ".orp-panel .orp-empty{color:#6b7280;margin:0 0 10px}" +
+    ".orp-panel button{color:#111;background:#eef0f3;padding:6px 10px;font-size:13px}" +
+    ".orp-panel button:hover{background:#dfe3e8}" +
+    ".orp-panel .orp-actions{display:flex;gap:6px;flex-wrap:wrap}" +
+    ".orp-editing [contenteditable]{outline:1px dashed rgba(245,180,0,.9);outline-offset:3px;cursor:text;min-width:1em}" +
+    ".orp-editing [contenteditable]:hover{outline-style:solid}" +
+    ".orp-editing [contenteditable]:focus{outline:2px solid #f5b400;background:rgba(245,180,0,.12)}" +
+    ".orp-editing [contenteditable].orp-changed{outline-color:#16a34a}" +
+    ".orp-editing [contenteditable]:empty::before{content:'(removed — click to type)';opacity:.6;font-style:italic}" +
+    ".orp-editing img{cursor:copy}" +
+    "@media print{.orp-bar{display:none}}";
+  document.head.appendChild(style);
+
+  var bar = el("div", "orp-bar");
+  var panel = el("div", "orp-panel");
+  panel.hidden = true;
+  var row = el("div", "orp-row");
+  var bEdit = el("button"), bNote = el("button", null, "+ Note"), bChanges = el("button");
+  bEdit.type = bNote.type = bChanges.type = "button";
+  row.appendChild(bEdit); row.appendChild(bNote); row.appendChild(bChanges);
+  bar.appendChild(panel); bar.appendChild(row);
+  document.body.appendChild(bar);
+
+  bEdit.addEventListener("click", function () { setEditing(!editing); });
+  bNote.addEventListener("click", function () { addNote(""); });
+  bChanges.addEventListener("click", function () { panel.hidden = !panel.hidden; refresh(); });
+
+  function refresh() {
+    var keys = Object.keys(data.text), count = keys.length + data.notes.length;
+    bEdit.textContent = editing ? "✓ Done" : "✎ Edit text";
+    bEdit.classList.toggle("orp-on", editing);
+    bChanges.textContent = "Changes (" + count + ")";
+    if (panel.hidden) return;
+
+    panel.textContent = "";
+    panel.appendChild(el("h4", null, "Changes on this browser"));
+    if (!count) panel.appendChild(el("p", "orp-empty", "Nothing changed yet. Press Edit text, then click any wording on the page."));
+    var list = el("ol");
+    keys.forEach(function (k) {
+      var e = data.text[k], li = el("li"), d = el("div");
+      d.appendChild(el("small", null, e.page));
+      d.appendChild(el("s", null, e.was));
+      d.appendChild(el("div", null, e.now || "(removed)"));
+      var undo = el("button", null, "Undo"); undo.type = "button";
+      undo.addEventListener("click", function () { delete data.text[k]; save(); });
+      li.appendChild(d); li.appendChild(undo); list.appendChild(li);
+    });
+    data.notes.forEach(function (n, i) {
+      var li = el("li"), d = el("div");
+      d.appendChild(el("small", null, n.page + " · note" + (n.about ? " · " + n.about : "")));
+      d.appendChild(el("div", null, n.note));
+      var del = el("button", null, "Delete"); del.type = "button";
+      del.addEventListener("click", function () { data.notes.splice(i, 1); save(); });
+      li.appendChild(d); li.appendChild(del); list.appendChild(li);
+    });
+    if (count) panel.appendChild(list);
+
+    var actions = el("div", "orp-actions");
+    var bCopy = el("button", null, "Copy all"); bCopy.type = "button";
+    bCopy.addEventListener("click", function () { copy(exportText(), bCopy); });
+    var bReset = el("button", null, "Reset all"); bReset.type = "button";
+    bReset.addEventListener("click", function () {
+      if (!window.confirm("Throw away every change and note, on all pages?")) return;
+      data.text = {}; data.notes = []; save();
+    });
+    var bClose = el("button", null, "Close"); bClose.type = "button";
+    bClose.addEventListener("click", function () { panel.hidden = true; });
+    actions.appendChild(bCopy); actions.appendChild(bReset); actions.appendChild(bClose);
+    panel.appendChild(actions);
+  }
+
+  apply();
+  refresh();
+})();

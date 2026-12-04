@@ -18,6 +18,10 @@ The WhatsApp button is shown but inactive, marked as awaiting a confirmed number
 - `robots.txt` and a `noindex` tag keep the preview out of search results.
 - Bump the `?v=` on the CSS/JS links in `index.html` after edits so returning visitors get the new files.
 
+## Edit mode (preview only, remove before launch)
+
+For going through the site on a call. Open any page with `?edit` to show the edit bar (`?edit=0` to hide it). Click wording to change it, add notes, then **Changes → Copy all**. Edits stay in that browser only; apply the copied list to the HTML and `data/offers.js` to make them real. Code: `assets/edit.js`.
+
 ## Visit alerts (preview only, remove before launch)
 
 The end of `assets/site.js` sends a short anonymous push note to Kev's phone through ntfy.sh (topic `orp-preview-bw5njyis27`) when the published preview is opened, or when someone taps Call, WhatsApp or Get directions. It sends the page, the `?for=` link tag, the device type and the screen width. No cookies, no visitor IDs and no IP addresses. Links sent out: `?for=mark` and `?for=stuart`. Visit with `?me` once to stop your own device sending alerts.

@@ -127,7 +127,7 @@
   function store(kind, k, v) { try { var s = window[kind]; if (v === undefined) return s.getItem(k); if (v === null) s.removeItem(k); else s.setItem(k, v); } catch (e) { return null; } }
   var q = new URLSearchParams(location.search);
   if (q.has("me")) store("localStorage", "orp-me", q.get("me") === "0" ? null : "1");
-  var off = store("localStorage", "orp-me") === "1" || location.hostname !== "kevsinfield.github.io";
+  var off = store("localStorage", "orp-me") === "1" || store("localStorage", "orp-edit") === "1" || q.has("edit") || location.hostname !== "kevsinfield.github.io";
   var tag = (q.get("for") || q.get("from") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 20);
   if (tag) store("sessionStorage", "orp-from", tag); else tag = store("sessionStorage", "orp-from") || "";
 
