@@ -440,3 +440,6 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
 @media (max-width: 700px) { .home .visit-col .map-load, .home .visit-col .map-frame { min-height: 260px; } }
 .home #reviews .btn { display: flex; width: max-content; max-width: 100%; margin-left: auto; margin-right: auto; }
 .offers-all { display: flex; justify-content: center; width: max-content; max-width: 100%; margin: 26px auto 0; }
+
+#signup .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#signup .signup { align-items: stretch; }
