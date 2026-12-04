@@ -479,3 +479,17 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
   .hero-offers .hero-media { aspect-ratio: 16 / 5; }
   .hero-offers + section { padding-top: 28px; }
 }
+
+/* Sign-up: hanging offer tags */
+#signup { padding-top: 0; }
+.offer-tags { list-style: none; display: flex; justify-content: center; gap: 28px; margin: 0 0 22px; padding: 0; border-top: 3px solid #d5e1ee; }
+.offer-tags li { transform-origin: top; }
+.offer-tags li::before { content: ""; display: block; width: 2px; height: 20px; margin: 0 auto; background: #d5e1ee; }
+.offer-tags span { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 116px; padding: 14px 6px 12px; border-radius: 8px; background: #fff8e6; color: #172e49; font-size: 17px; font-weight: 700; }
+.offer-tags svg { width: 34px; height: 34px; }
+.offer-tags .tag-1 { transform: rotate(-4deg); }
+.offer-tags .tag-2::before { height: 36px; }
+.offer-tags .tag-2 span { background: #ffcb3d; }
+.offer-tags .tag-3 { transform: rotate(4deg); }
+#signup .signup-sub { margin: 0 0 18px; text-align: center; color: #d5e1ee; }
+@media (max-width: 700px) { #signup { padding-top: 0; } .offer-tags { gap: 12px; } .offer-tags span { width: 96px; font-size: 15px; } }
