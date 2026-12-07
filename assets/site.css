@@ -72,7 +72,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
   border-bottom: 1px solid var(--pale-line);
 }
 .brand { flex: none; }
-.brand img { width: 250px; }
+.brand img { width: 260px; }
 .main-nav { display: flex; align-items: center; margin-left: auto; }
 .main-nav a {
   position: relative; padding: 8px 13px;
@@ -515,3 +515,12 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
 /* Product tins on white; "Call for price" when no price is set */
 .offer img, .offer-card img { object-fit: contain; background: #fff; }
 .offer-price.is-call, .offer-card .offer-price.is-call { font-size: 24px; letter-spacing: 0; }
+/* Real shop photos */
+.about-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.about-pair img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; }
+.photo-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.photo-row figure { margin: 0; }
+.photo-row img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; }
+.photo-row figcaption { margin-top: 8px; font-size: 17px; color: var(--text); text-align: center; }
+@media (max-width: 700px) { .photo-row { grid-template-columns: 1fr 1fr; gap: 12px; } .photo-row figure:nth-child(3) { display: none; } }
+.carpark { display: block; width: 100%; max-width: 360px; margin: 8px 0 18px; border-radius: 10px; }
