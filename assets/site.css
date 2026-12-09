@@ -524,3 +524,5 @@ main > #signup:has(+ .contact) { margin-bottom: 0; }
 .photo-row figcaption { margin-top: 8px; font-size: 17px; color: var(--text); text-align: center; }
 @media (max-width: 700px) { .photo-row { grid-template-columns: 1fr 1fr; gap: 12px; } .photo-row figure:nth-child(3) { display: none; } }
 .carpark { display: block; width: 100%; max-width: 360px; margin: 8px 0 18px; border-radius: 10px; }
+.intro .scanner { margin: 20px auto 0; max-width: 300px; }
+.intro p + p { margin-top: 10px; }
