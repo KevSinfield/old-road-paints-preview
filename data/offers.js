@@ -26,30 +26,21 @@
   only once Mark has confirmed the offers and prices are real.
 */
 window.OLD_ROAD_OFFERS = {
-  example: true,
+  example: false,
   offers: [
     {
       title: "Dulux Trade Vinyl Matt",
-      detail: "Pure Brilliant White, 7.5L",
-      price: "",
+      detail: "7.5 litre tub",
+      price: "£32.50",
       unit: "",
       image: "assets/img/offer-vinyl.webp",
       alt: "A tub of Dulux Trade Vinyl Matt in Pure Brilliant White",
       ends: ""
     },
     {
-      title: "Dulux Trade Weathershield",
-      detail: "Smooth masonry, white, 7.5L",
-      price: "",
-      unit: "",
-      image: "assets/img/offer-weather.webp",
-      alt: "A tub of Dulux Trade Weathershield smooth masonry paint in Pure Brilliant White",
-      ends: ""
-    },
-    {
       title: "Armstead Contract Matt",
-      detail: "White, 10L",
-      price: "",
+      detail: "10 litre tub",
+      price: "£14.99",
       unit: "",
       image: "assets/img/offer-armstead.webp",
       alt: "A tub of Armstead Trade Contract Matt in White",
